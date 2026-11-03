@@ -96,7 +96,7 @@ class ilPanoptoPageComponentPluginGUI extends ilPageComponentPluginGUI {
         $f = $DIC->ui()->factory();
         $messageBox = $f->messageBox()->success($this->pl->txt("msg_choose_videos"));
 
-        $DIC->ui()->mainTemplate()->addJavaScript($this->pl->getDirectory() . '/templates/js/launcher.js');
+        $DIC->ui()->mainTemplate()->addJavaScript($this->pl->getDirectory() . '/templates/js/launcher.js?v=' . $this->pl->getVersion());
         $launch_url = 'https://' . PanoptoConfig::get('hostname') . '/Panopto/BasicLTI/BasicLTILanding.aspx';
         $DIC->ui()->mainTemplate()->addOnLoadCode('panoptoLauncher.addForm('.PanoptoLTIHandler::launchToolPageComponent().', "'.$launch_url.'", "'.PanoptoConfig::get('hostname').'")' );
         
@@ -191,7 +191,7 @@ class ilPanoptoPageComponentPluginGUI extends ilPageComponentPluginGUI {
             $size_props = "width:" . $a_properties['max_width'] . "%;";
         }
 
-        $DIC->ui()->mainTemplate()->addJavaScript($this->pl->getDirectory() . '/templates/js/launcher.js');
+        $DIC->ui()->mainTemplate()->addJavaScript($this->pl->getDirectory() . '/templates/js/launcher.js?v=' . $this->pl->getVersion());
         $launch_url = 'https://' . PanoptoConfig::get('hostname') . '/Panopto/BasicLTI/BasicLTILanding.aspx';
         $DIC->ui()->mainTemplate()->addOnLoadCode('panoptoLauncher.addForm('.PanoptoLTIHandler::launchToolPageComponent().', "'.$launch_url.'", "'.PanoptoConfig::get('hostname').'")' );
 
