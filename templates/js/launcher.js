@@ -11,22 +11,54 @@ const panoptoLauncher = {
 
         return is_ios || is_safari;
     },
+    // The new tab stays on about:blank until Panopto answers the LTI launch, however long the sign-in takes.
+    // Reading its location throws once Panopto's page is loaded, which is when the session cookie is set.
+    waitForLaunch: function(tab, onLaunched) {
+        let started = Date.now();
+        let timer = setInterval(() => {
+            let loaded = false;
+
+            if (tab.closed) {
+                clearInterval(timer);
+                return;
+            }
+
+            try {
+                loaded = tab.location.href !== 'about:blank';
+            } catch (e) {
+                loaded = true;
+            }
+
+            if (loaded) {
+                clearInterval(timer);
+                onLaunched();
+            } else if (Date.now() - started > 120000) {
+                clearInterval(timer);
+            }
+        }, 250);
+    },
     launchInNewTab: function(url) {
-        let tab = window.open('', 'xpan_panopto');
+        let tabName = 'xpan_panopto_' + Date.now();
+        let tab = window.open('', tabName);
 
-        if (!this.lti_submitted) {
-            this.lti_submitted = true;
-            let form = document.getElementById('lti_form');
-            form.target = tab ? 'xpan_panopto' : '_blank';
-            form.submit();
-
+        if (this.lti_submitted) {
             if (tab) {
+                tab.location.href = url;
+            }
+            return;
+        }
+
+        this.lti_submitted = true;
+        let form = document.getElementById('lti_form');
+        form.target = tab ? tabName : '_blank';
+        form.submit();
+
+        if (tab) {
+            this.waitForLaunch(tab, () => {
                 setTimeout(() => {
                     tab.location.href = url;
                 }, 3000);
-            }
-        } else if (tab) {
-            tab.location.href = url;
+            });
         }
     },
     addForm: function(data, url, host) {
