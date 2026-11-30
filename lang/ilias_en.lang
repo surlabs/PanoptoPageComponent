@@ -11,3 +11,5 @@ choose_videos#:#Add Videos
 video#:#Video
 max_video_width#:#Max. width in %
 open_in_panopto#:#Open video in Panopto
+launch_notice_title#:#Connecting to Panopto…
+launch_notice_text#:#The video will open in this tab in a moment. You do not need to do anything.
