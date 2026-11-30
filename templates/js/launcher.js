@@ -37,6 +37,35 @@ const panoptoLauncher = {
             }
         }, 250);
     },
+    // While the tab is still blank it belongs to ILIAS, so it can tell the user to wait until Panopto answers
+    writeLaunchNotice: function(tab) {
+        if (!this.launchNotice) {
+            return;
+        }
+
+        try {
+            let doc = tab.document;
+            let box = doc.createElement('div');
+            let title = doc.createElement('p');
+            let text = doc.createElement('p');
+            let viewport = doc.createElement('meta');
+
+            viewport.name = 'viewport';
+            viewport.content = 'width=device-width, initial-scale=1';
+            doc.head.appendChild(viewport);
+            doc.title = 'Panopto';
+
+            box.style.cssText = 'font-family: -apple-system, system-ui, sans-serif; max-width: 420px; margin: 30vh auto 0; padding: 0 24px; text-align: center; color: #1f1f1f;';
+            title.style.cssText = 'font-size: 20px; font-weight: 600; margin: 0 0 12px;';
+            text.style.cssText = 'font-size: 16px; line-height: 1.4; margin: 0; color: #4f4f4f;';
+            title.textContent = this.launchNotice.title;
+            text.textContent = this.launchNotice.text;
+            box.appendChild(title);
+            box.appendChild(text);
+            doc.body.appendChild(box);
+        } catch (e) {
+        }
+    },
     launchInNewTab: function(url) {
         let tabName = 'xpan_panopto_' + Date.now();
         let tab = window.open('', tabName);
@@ -46,6 +75,10 @@ const panoptoLauncher = {
                 tab.location.href = url;
             }
             return;
+        }
+
+        if (tab) {
+            this.writeLaunchNotice(tab);
         }
 
         this.lti_submitted = true;
@@ -92,7 +125,8 @@ const panoptoLauncher = {
             }
         }
     },
-    addVideo : function (id, host, isPlaylist, randomId, openLabel) {
+    addVideo : function (id, host, isPlaylist, randomId, openLabel, launchNotice) {
+        this.launchNotice = launchNotice || null;
         setTimeout(()=>{
             $("#ppco_iframe_container_"+randomId).append(`
         <iframe src='https://${host}/Panopto/Pages/Embed.aspx?${isPlaylist ? 'p' : ''}id=${id}&v=1' frameborder='0' allowfullscreen style='width:100%;aspect-ratio: 16/9'></iframe>`)   ;
