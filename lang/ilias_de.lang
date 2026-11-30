@@ -11,3 +11,5 @@ choose_videos#:#Videos aus Panopto auswählen
 video#:#Video
 max_video_width#:#Maximale Breite in %
 open_in_panopto#:#Video in Panopto öffnen
+launch_notice_title#:#Verbindung zu Panopto wird hergestellt…
+launch_notice_text#:#Das Video wird gleich in diesem Tab geöffnet. Sie müssen nichts tun.
